@@ -84,7 +84,7 @@
 	inert={motion.menuOpen}
 >
 	<div class="relative flex h-[var(--nav-h)] items-center justify-between px-[var(--gutter)]">
-		<a href="/" class="flex items-center" data-no-scramble>
+		<a href="/classic" class="flex items-center" data-no-scramble>
 			<NavWordmark />
 		</a>
 
@@ -118,7 +118,7 @@
 
 		<div class="flex items-center gap-3">
 		<ThemeToggle />
-		<a href="/#contact" class="btn hidden md:inline-flex" use:magnetic={{ strength: 0.2 }}>
+		<a href="/classic#contact" class="btn hidden md:inline-flex" use:magnetic={{ strength: 0.2 }}>
 			<span>Connect</span><span aria-hidden="true" data-no-scramble>↗</span>
 		</a>
 		<button

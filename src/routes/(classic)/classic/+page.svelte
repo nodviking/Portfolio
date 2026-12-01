@@ -14,7 +14,7 @@
 	import Seo from '#lib/components/ui/Seo.svelte';
 </script>
 
-<Seo />
+<Seo title="nodviking — classic site" path="/classic" />
 
 <Hero />
 <About />

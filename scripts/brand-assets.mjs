@@ -1,11 +1,86 @@
 // Generates static/og.png (1200×630), static/favicon-32.png and static/apple-touch-icon.png from HTML,
-// using the same self-hosted JetBrains Mono as the site. Run: node scripts/brand-assets.mjs
+// using the same self-hosted JetBrains Mono as the site, plus the squircle Dock icons in static/dock/.
+// Run: node scripts/brand-assets.mjs          (everything)
+//      node scripts/brand-assets.mjs --dock   (Dock icons only)
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+// ---------- Dock icons: macOS squircle, light glass rim, soft inner shadow ----------
+const ICON = 256;
+
+/** Superellipse (n = 5) path close to Apple's continuous-corner icon shape. */
+function squirclePath(size, inset = 0) {
+	const n = 5;
+	const r = size / 2 - inset;
+	const c = size / 2;
+	const pts = [];
+	for (let i = 0; i < 360; i++) {
+		const t = (i / 360) * Math.PI * 2;
+		const ct = Math.cos(t);
+		const st = Math.sin(t);
+		const x = c + r * Math.sign(ct) * Math.abs(ct) ** (2 / n);
+		const y = c + r * Math.sign(st) * Math.abs(st) ** (2 / n);
+		pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+	}
+	return `M${pts.join('L')}Z`;
+}
+
+async function dockIcon(src, out, { zoom = 1, bg = null } = {}) {
+	const shape = squirclePath(ICON);
+	const inner = Math.round(ICON * zoom);
+	// Zoom > 1 crops into the artwork so it fills the squircle edge to edge.
+	const off = Math.round((inner - ICON) / 2);
+	const artBuf = await sharp(path.join(root, 'static/dock', src))
+		.resize(inner, inner, { fit: 'cover' })
+		.extract({ left: off, top: off, width: ICON, height: ICON })
+		.png()
+		.toBuffer();
+	const base = sharp({ create: { width: ICON, height: ICON, channels: 4, background: bg ?? { r: 0, g: 0, b: 0, alpha: 0 } } });
+	const filled = await base.composite([{ input: artBuf }]).png().toBuffer();
+
+	const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${ICON}" height="${ICON}"><path d="${shape}" fill="#fff"/></svg>`);
+	// Glass rim: bright at the top, fading out; inner shadow along the bottom edge.
+	const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${ICON}" height="${ICON}">
+	<defs>
+		<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#fff" stop-opacity=".75"/>
+			<stop offset=".45" stop-color="#fff" stop-opacity=".18"/>
+			<stop offset="1" stop-color="#fff" stop-opacity=".35"/>
+		</linearGradient>
+		<radialGradient id="shade" cx=".5" cy="1.05" r=".75">
+			<stop offset=".55" stop-color="#000" stop-opacity="0"/>
+			<stop offset="1" stop-color="#000" stop-opacity=".22"/>
+		</radialGradient>
+		<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+			<stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+		</linearGradient>
+		<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+	</defs>
+	<path d="${shape}" fill="url(#sheen)"/>
+	<path d="${squirclePath(ICON, -6)}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="18" filter="url(#soft)"/>
+	<path d="${shape}" fill="url(#shade)"/>
+	<path d="${squirclePath(ICON, 1.5)}" fill="none" stroke="url(#rim)" stroke-width="3"/>
+</svg>`);
+
+	await sharp(filled)
+		.composite([
+			{ input: overlay, blend: 'over' },
+			{ input: mask, blend: 'dest-in' }
+		])
+		.png({ compressionLevel: 9 })
+		.toFile(path.join(root, 'static/dock', out));
+	console.log(`wrote static/dock/${out}`);
+}
+
+await dockIcon('storeenv-src.png', 'storeenv.png', { zoom: 1.12 });
+await dockIcon('icurus-src.png', 'icurus.png', { zoom: 1.08, bg: { r: 236, g: 236, b: 238, alpha: 1 } });
+if (process.argv.includes('--dock')) process.exit(0);
 const font = path.join(
 	root,
 	'node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'
