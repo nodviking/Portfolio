@@ -4,9 +4,10 @@
  */
 export type Phase = 'boot' | 'lock' | 'desktop' | 'sleep';
 export type Appearance = 'light' | 'dark';
-export type WallpaperId = 'golden-gate' | 'bay' | 'fog';
+export type WallpaperId = 'portrait' | 'golden-gate' | 'bay' | 'fog';
 
 export const wallpapers: { id: WallpaperId; name: string }[] = [
+	{ id: 'portrait', name: 'Portrait' },
 	{ id: 'golden-gate', name: 'Golden Gate' },
 	{ id: 'bay', name: 'Bay' },
 	{ id: 'fog', name: 'Fog' }
@@ -36,7 +37,7 @@ class SystemState {
 	followOS = $state(true);
 	/** Liquid Glass: 0 = ultra clear, 1 = fully tinted. */
 	glassTint = $state(0.45);
-	wallpaper = $state<WallpaperId>('golden-gate');
+	wallpaper = $state<WallpaperId>('portrait');
 	sound = $state(false);
 	focus = $state(false);
 	reduced = $state(false);

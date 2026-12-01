@@ -1,6 +1,7 @@
 <script lang="ts">
 	/**
-	 * Original macOS-27-style abstract wallpapers, drawn as SVG (no image files): soft flowing ribbons over a
+	 * Wallpapers: a portrait photo (static/wallpaper/portrait.webp, the default) and original macOS-27-style
+	 * abstract ones drawn as SVG: soft flowing ribbons over a
 	 * gradient, a light and a dark version of each. Slow ±8 px pointer parallax (static with reduced motion).
 	 */
 	import { gsap } from '../motion/springs.ts';
@@ -9,7 +10,7 @@
 	let { parallax = true, blur = 0 }: { parallax?: boolean; blur?: number } = $props();
 
 	type Pal = { bg: [string, string, string]; r: [string, string][]; glow: string; line: string };
-	const PAL: Record<WallpaperId, { dark: Pal; light: Pal }> = {
+	const PAL: Record<Exclude<WallpaperId, 'portrait'>, { dark: Pal; light: Pal }> = {
 		'golden-gate': {
 			dark: {
 				bg: ['#07071a', '#1a0b24', '#2a0f18'],
@@ -77,7 +78,8 @@
 			}
 		}
 	};
-	const pal = $derived(PAL[system.wallpaper][system.appearance]);
+	const photo = $derived(system.wallpaper === 'portrait');
+	const pal = $derived(PAL[system.wallpaper === 'portrait' ? 'fog' : system.wallpaper][system.appearance]);
 
 	let el: HTMLElement;
 	$effect(() => {
@@ -95,6 +97,10 @@
 
 <div class="wp" aria-hidden="true">
 	<div class="layer" bind:this={el} style:filter={blur ? `blur(${blur}px)` : undefined}>
+		{#if photo}
+			<img class="photo" src="/wallpaper/portrait.webp" alt="" width="1672" height="941" decoding="async" fetchpriority="high" />
+			<div class="scrim"></div>
+		{:else}
 		<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 			<defs>
 				<linearGradient id="wp-bg" x1="0" y1="0" x2=".4" y2="1">
@@ -147,6 +153,7 @@
 			</g>
 			<rect width="1600" height="1000" filter="url(#wp-grain)" opacity=".6" />
 		</svg>
+		{/if}
 	</div>
 </div>
 
@@ -162,6 +169,20 @@
 		inset: -12px;
 		will-change: transform;
 		transition: filter 0.5s var(--ease-out);
+	}
+	.photo {
+		width: 100%;
+		height: 100%;
+		display: block;
+		object-fit: cover;
+		/* Keep the subject in frame on tall/narrow screens. */
+		object-position: 50% 45%;
+	}
+	/* The photo's sky is bright: a soft top-weighted scrim keeps white labels and the lock clock readable. */
+	.scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to bottom, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.1) 45%, rgb(0 0 0 / 0.18));
 	}
 	svg {
 		width: 100%;

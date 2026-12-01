@@ -11,6 +11,7 @@
 	onMount(() => panel?.querySelector<HTMLElement>('input, button')?.focus());
 
 	const swatch: Record<string, string> = {
+		portrait: 'center / cover url(/wallpaper/portrait-thumb.webp)',
 		'golden-gate': 'linear-gradient(135deg,#1a0b24,#ff6a2a 55%,#6b3cff)',
 		bay: 'linear-gradient(135deg,#071a33,#1f6bff 55%,#35e0c8)',
 		fog: 'linear-gradient(135deg,#2c2f36,#9aa0ab 55%,#e3e6eb)'
@@ -206,7 +207,7 @@
 	}
 	.wps {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(4, 1fr);
 		gap: 8px;
 		margin-top: 8px;
 	}

@@ -191,6 +191,7 @@
 <div
 	class="desktop"
 	class:focus={system.focus}
+	class:on-photo={system.wallpaper === 'portrait'}
 	bind:this={layer}
 	role="group"
 	aria-label="Desktop"
@@ -287,6 +288,13 @@
 		transition:
 			background-color 0.16s var(--ease-out),
 			color 0.16s;
+	}
+	/* The portrait wallpaper is mid-grey and textured: white labels with a firm shadow read best in both modes. */
+	.on-photo .label {
+		color: #fff;
+		text-shadow:
+			0 1px 2px rgb(0 0 0 / 0.9),
+			0 0 6px rgb(0 0 0 / 0.45);
 	}
 	.sel .label {
 		background: var(--accent);
