@@ -47,11 +47,11 @@ export interface NavLink {
 
 /** Centred desktop nav links. Numbers are assigned in order. */
 export const primaryLinks: NavLink[] = [
-	{ label: 'About', href: '/#about' },
-	{ label: 'StoreEnv', href: '/#storeenv' },
-	{ label: 'Work', href: '/#work' },
-	{ label: 'FAQ', href: '/#faq' },
-	{ label: 'Contact', href: '/#contact' }
+	{ label: 'About', href: '/classic#about' },
+	{ label: 'StoreEnv', href: '/classic#storeenv' },
+	{ label: 'Work', href: '/classic#work' },
+	{ label: 'FAQ', href: '/classic#faq' },
+	{ label: 'Contact', href: '/classic#contact' }
 ];
 
 /**
@@ -86,4 +86,4 @@ export const sectionById = (id: string) => sections.find((s) => s.id === id)!;
 /** Fullscreen menu links. */
 export const navLinks: NavLink[] = sections
 	.filter((s) => s.id !== 'top')
-	.map((s) => ({ label: s.label, href: `/#${s.id}` }));
+	.map((s) => ({ label: s.label, href: `/classic#${s.id}` }));

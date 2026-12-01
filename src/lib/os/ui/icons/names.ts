@@ -1,0 +1,23 @@
+/** Every original icon in AppIcon.svelte. Drawn for this site; none are Apple's or anyone else's artwork. */
+export type IconName =
+	| 'finder'
+	| 'launchpad'
+	| 'safari'
+	| 'messages'
+	| 'notes'
+	| 'photos'
+	| 'terminal'
+	| 'storeenv'
+	| 'icurus'
+	| 'textedit'
+	| 'preview'
+	| 'contacts'
+	| 'resume'
+	| 'trash'
+	| 'trash-full'
+	| 'folder'
+	| 'text'
+	| 'pdf'
+	| 'vcf'
+	| 'link'
+	| 'app';

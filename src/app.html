@@ -20,6 +20,18 @@
 					d.dataset.intro = 'skip';
 				}
 				if (!reduced) d.classList.add('nv-anim');
+				// macOS desktop (/): light/dark appearance and platform flags, set before first paint.
+				var a = null;
+				try {
+					a = localStorage.getItem('nv-os-appearance');
+				} catch (e) {}
+				if (a !== 'light' && a !== 'dark') a = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+				d.dataset.appearance = a;
+				if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) d.classList.add('apple');
+				try {
+					var b = navigator.userAgentData && navigator.userAgentData.brands;
+					if (b && b.some(function (x) { return /Chromium/.test(x.brand); })) d.classList.add('refract');
+				} catch (e) {}
 			})();
 		</script>
 		<noscript><style>.preloader{display:none!important}</style></noscript>
